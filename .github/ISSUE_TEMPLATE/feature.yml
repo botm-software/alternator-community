@@ -1,0 +1,41 @@
+name: Feature request
+description: Something alternator doesn't do that would help you.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [existing issues](https://github.com/botm-software/alternator-community/issues?q=is%3Aissue) first: if your idea is there, add a 👍 and anything new about your use.
+        Not sure what you need yet? [Start a discussion](https://github.com/botm-software/alternator-community/discussions/new?category=ideas) instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Sparkplug behaviour
+        - Web UI
+        - REST API
+        - Scripting
+        - Configuration
+        - Running and deployment (images, Helm)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem or the test you're working on, rather than the solution.
+      placeholder: When I test my SCADA's failover, I need to...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would help?
+      description: How you picture it working, if you have an idea.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+      description: Workarounds you've tried, or other tools.

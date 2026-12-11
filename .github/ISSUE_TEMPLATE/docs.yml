@@ -1,0 +1,21 @@
+name: Documentation problem
+description: Something in the docs is wrong, unclear or missing.
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page, or its title.
+      placeholder: https://botm-software.github.io/alternator-community/guides/hosts/
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong or missing?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What should it say?
+      description: If you know.
