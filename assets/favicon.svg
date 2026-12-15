@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120" width="32" height="32">
+  <style>
+    .housing { stroke: #1E5AA8; }
+    @media (prefers-color-scheme: dark) { .housing { stroke: #3D7DD8; } }
+  </style>
+  <circle class="housing" r="48" fill="none" stroke-width="16"/>
+  <g stroke="#F5B700" stroke-width="11" stroke-linecap="round">
+    <line x1="0" y1="-18" x2="0" y2="-30"/>
+    <line x1="0" y1="18" x2="0" y2="30"/>
+    <line x1="-18" y1="0" x2="-30" y2="0"/>
+    <line x1="18" y1="0" x2="30" y2="0"/>
+  </g>
+  <circle r="12" fill="#D62828"/>
+</svg>

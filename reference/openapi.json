@@ -1,0 +1,3898 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "alternator",
+    "description": "Sparkplug B edge node simulator. Drive simulated nodes over REST; follow them live via Server-Sent Events at /api/events."
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/brokers": {
+      "get": {
+        "tags": [
+          "brokers"
+        ],
+        "summary": "List Brokers",
+        "operationId": "list_brokers_api_brokers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BrokerView"
+                  },
+                  "type": "array",
+                  "title": "Response List Brokers Api Brokers Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Export the running configuration as YAML",
+        "description": "Every running node and known broker, or only the nodes named by `node` (repeatable) and the brokers they use. The document can be loaded again with `POST /api/nodes` or as `ALTERNATOR_CONFIG`. Broker passwords are never included: each is replaced by a comment naming the environment variable it came from, if any.",
+        "operationId": "export_config_api_config_get",
+        "parameters": [
+          {
+            "name": "node",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A node to export, as `group_id/edge_node_id`. Omit for all.",
+              "title": "Node"
+            },
+            "description": "A node to export, as `group_id/edge_node_id`. Omit for all."
+          },
+          {
+            "name": "values",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "current",
+                "initial"
+              ],
+              "type": "string",
+              "description": "`current`: each metric's initial_value is its value now. `initial`: as configured.",
+              "default": "current",
+              "title": "Values"
+            },
+            "description": "`current`: each metric's initial_value is its value now. `initial`: as configured."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The configuration document",
+            "content": {
+              "application/yaml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes": {
+      "get": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "List Nodes",
+        "operationId": "list_nodes_api_nodes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NodeSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Nodes Api Nodes Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Create nodes (and brokers) from a configuration document",
+        "description": "Body: an alternator configuration document, as YAML (`Content-Type: application/yaml`) or JSON -- the same format as the `ALTERNATOR_CONFIG` file. Brokers declared here are remembered and may be referenced by name in later requests. All-or-nothing: if any node is invalid or already exists, nothing is created.",
+        "operationId": "create_nodes_api_nodes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlternatorConfig"
+              }
+            },
+            "application/yaml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateNodesResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/validate": {
+      "post": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Check a configuration document without creating anything",
+        "description": "Dry run of `POST /api/nodes` with the same body. Always answers 200 with a report: every problem found (YAML syntax, schema, values that don't fit their datatype, conflicts with running nodes and known brokers), each with its path and, where possible, its line and column in the submitted text; plus a preview of the nodes the document declares.",
+        "operationId": "validate_nodes_api_nodes_validate_post",
+        "requestBody": {
+          "content": {
+            "application/yaml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlternatorConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}": {
+      "get": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Get Node",
+        "operationId": "get_node_api_nodes__group_id___edge_node_id__get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "include_devices",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Include every device's metrics. Large nodes: pass false and fetch devices one at a time.",
+              "default": true,
+              "title": "Include Devices"
+            },
+            "description": "Include every device's metrics. Large nodes: pass false and fetch devices one at a time."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Delete a node: publishes its DDEATHs and NDEATH, then removes it",
+        "operationId": "delete_node_api_nodes__group_id___edge_node_id__delete",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Change a node's settings: it dies, reconnects with them, and births again",
+        "description": "Session settings only: the node's group and edge node ids, metrics and devices can't change. The node publishes its DDEATHs and NDEATH, reconnects with the new settings, and births again; metric values are kept and bdSeq carries on. Answers once the node has restarted (it may still be connecting), with its devices left out. Leave a field out to keep it; `null` puts it back to its default.",
+        "operationId": "update_node_api_nodes__group_id___edge_node_id__patch",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeSettingsPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/rebirth": {
+      "post": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Rebirth: republish births in-session if online; start a new session if dead",
+        "operationId": "rebirth_api_nodes__group_id___edge_node_id__rebirth_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/death": {
+      "post": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Death: clean disconnect (DDEATHs + NDEATH); the node stays configured",
+        "operationId": "death_api_nodes__group_id___edge_node_id__death_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/values": {
+      "patch": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Set several node and device metric values at once (all-or-nothing)",
+        "operationId": "patch_values_api_nodes__group_id___edge_node_id__values_patch",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValuesPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MetricView"
+                  },
+                  "title": "Response Patch Values Api Nodes  Group Id   Edge Node Id  Values Patch"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/metrics": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "List Node Metrics",
+        "operationId": "list_node_metrics_api_nodes__group_id___edge_node_id__metrics_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MetricView"
+                  },
+                  "title": "Response List Node Metrics Api Nodes  Group Id   Edge Node Id  Metrics Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/metrics/{name}": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Get Node Metric",
+        "operationId": "get_node_metric_api_nodes__group_id___edge_node_id__metrics__name__get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Set a node-level metric value (ignores 'writable'; the datatype still applies)",
+        "operationId": "set_node_metric_api_nodes__group_id___edge_node_id__metrics__name__put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValueWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/devices": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "List Devices",
+        "operationId": "list_devices_api_nodes__group_id___edge_node_id__devices_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceView"
+                  },
+                  "title": "Response List Devices Api Nodes  Group Id   Edge Node Id  Devices Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/devices/{device_id}": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Get Device",
+        "operationId": "get_device_api_nodes__group_id___edge_node_id__devices__device_id__get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/rebirth": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Device rebirth: DDEATH then DBIRTH for this device only",
+        "operationId": "device_rebirth_api_nodes__group_id___edge_node_id__devices__device_id__rebirth_post",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "List Device Metrics",
+        "operationId": "list_device_metrics_api_nodes__group_id___edge_node_id__devices__device_id__metrics_get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MetricView"
+                  },
+                  "title": "Response List Device Metrics Api Nodes  Group Id   Edge Node Id  Devices  Device Id  Metrics Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics/{name}": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Get Device Metric",
+        "operationId": "get_device_metric_api_nodes__group_id___edge_node_id__devices__device_id__metrics__name__get",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Device Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Set a device metric value (ignores 'writable'; the datatype still applies)",
+        "operationId": "set_device_metric_api_nodes__group_id___edge_node_id__devices__device_id__metrics__name__put",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Group Id"
+            }
+          },
+          {
+            "name": "edge_node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Edge Node Id"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Device Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValueWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown node, device, or metric",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts": {
+      "get": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "List hosted scripts (and whether hosted scripts are on)",
+        "operationId": "list_scripts_api_scripts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/lint": {
+      "post": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Check a script's code without running it (syntax, undefined names, ...)",
+        "description": "Body: Python source, as text. Static checks only (the compiler, then pyflakes); nothing runs, so it's quick enough to call as someone types. `name` is the script's name, used in messages.",
+        "operationId": "lint_script_api_scripts_lint_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "default": "script",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptProblem"
+                  },
+                  "title": "Response Lint Script Api Scripts Lint Post"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/x-python": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/check": {
+      "post": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Check a script against this simulator without running it",
+        "description": "Body: Python source, as text. The code checks of `/api/scripts/lint`, then a dry run in a child process: the script's module code runs up to `sim.run()`, and every node, device and metric it names is looked up. No task or handler runs, and nothing is written. Takes about a second; gives up after 20 s.",
+        "operationId": "check_script_api_scripts_check_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "default": "script",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/x-python": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/{name}": {
+      "get": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Get Script",
+        "operationId": "get_script_api_scripts__name__get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "description": "Letters, digits, '_' and '-'; at most 64 characters",
+              "title": "Name"
+            },
+            "description": "Letters, digits, '_' and '-'; at most 64 characters"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Create or replace a script's source",
+        "description": "Body: the script's Python source, as text (`Content-Type: text/plain` or `text/x-python`). It is checked for syntax errors, not run. A running script keeps running the old source until restarted; its `restart_needed` says so. Answers 201 when the script is new, 200 when it replaced one.",
+        "operationId": "put_script_api_scripts__name__put",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "description": "Letters, digits, '_' and '-'; at most 64 characters",
+              "title": "Name"
+            },
+            "description": "Letters, digits, '_' and '-'; at most 64 characters"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Not valid Python, or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/x-python": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Stop the script if it's running, then remove it",
+        "operationId": "delete_script_api_scripts__name__delete",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "description": "Letters, digits, '_' and '-'; at most 64 characters",
+              "title": "Name"
+            },
+            "description": "Letters, digits, '_' and '-'; at most 64 characters"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/{name}/start": {
+      "post": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Start the script (no change if it's already running)",
+        "operationId": "start_script_api_scripts__name__start_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "description": "Letters, digits, '_' and '-'; at most 64 characters",
+              "title": "Name"
+            },
+            "description": "Letters, digits, '_' and '-'; at most 64 characters"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/{name}/stop": {
+      "post": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Stop the script and wait until it has ended",
+        "description": "Sends SIGTERM, so the script sends its pending writes and ends; after 5 s it is killed. No change if the script isn't running.",
+        "operationId": "stop_script_api_scripts__name__stop_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "description": "Letters, digits, '_' and '-'; at most 64 characters",
+              "title": "Name"
+            },
+            "description": "Letters, digits, '_' and '-'; at most 64 characters"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/{name}/restart": {
+      "post": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "Stop the script if it's running, then start it with its current source",
+        "operationId": "restart_script_api_scripts__name__restart_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "description": "Letters, digits, '_' and '-'; at most 64 characters",
+              "title": "Name"
+            },
+            "description": "Letters, digits, '_' and '-'; at most 64 characters"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scripts/{name}/output": {
+      "get": {
+        "tags": [
+          "scripts"
+        ],
+        "summary": "The script's recent output (stdout and stderr), oldest first",
+        "description": "The last 1000 lines are kept, across runs. Pass `after` (a `seq`) for only the lines since. New lines also arrive live as `script_output` events.",
+        "operationId": "script_output_api_scripts__name__output_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$",
+              "description": "Letters, digits, '_' and '-'; at most 64 characters",
+              "title": "Name"
+            },
+            "description": "Letters, digits, '_' and '-'; at most 64 characters"
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Only lines with a larger seq",
+              "default": 0,
+              "title": "After"
+            },
+            "description": "Only lines with a larger seq"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptOutputLine"
+                  },
+                  "title": "Response Script Output Api Scripts  Name  Output Get"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Hosted scripts are off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown script",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Server-Sent Events stream of simulator activity",
+        "description": "`text/event-stream`. Event types: command, error, messages, metrics, node_added, node_removed, node_state, node_updated, rebirth, resync, script, script_output. Filter with repeated `node=group/edge` and `type=...` parameters. Each event has an `id`; reconnecting clients send `Last-Event-ID` and missed events are replayed if still buffered. A `resync` event means events were lost: reload state over REST. Every event's data has `ts`, when the server published it (unix ms). `messages` lists the Sparkplug messages a node published (and Primary Host STATEs it received) in the last tick, compacted: an NBIRTH lists the DBIRTHs that followed it under `devices`, and NDATA/DDATA are summarized per tick. `script` carries a hosted script's view after any change (or `removed: true`), and `script_output` its new output lines, a few times a second; neither has a `node`.",
+        "operationId": "events_api_events_get",
+        "parameters": [
+          {
+            "name": "node",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Node"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BrokerView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "host": {
+            "type": "string",
+            "title": "Host"
+          },
+          "port": {
+            "type": "integer",
+            "title": "Port"
+          },
+          "keepalive": {
+            "type": "integer",
+            "title": "Keepalive"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          },
+          "has_password": {
+            "type": "boolean",
+            "title": "Has Password",
+            "description": "Passwords are never returned"
+          },
+          "mqtt_version": {
+            "type": "string",
+            "title": "Mqtt Version"
+          },
+          "max_payload_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Payload Bytes"
+          },
+          "tls": {
+            "type": "boolean",
+            "title": "Tls",
+            "description": "Connects over TLS"
+          },
+          "tls_insecure": {
+            "type": "boolean",
+            "title": "Tls Insecure",
+            "description": "TLS without verifying the broker's certificate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "host",
+          "port",
+          "keepalive",
+          "username",
+          "has_password",
+          "mqtt_version",
+          "max_payload_bytes",
+          "tls",
+          "tls_insecure"
+        ],
+        "title": "BrokerView"
+      },
+      "ConfigIssue": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "syntax",
+              "schema",
+              "domain",
+              "conflict"
+            ],
+            "title": "Kind",
+            "description": "syntax: not YAML/JSON; schema: not a valid configuration; domain: a node, device or metric can't be built; conflict: clashes with what is already running"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "Where in the document, e.g. 'nodes[0].devices[2].metrics[1].data_type'"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line",
+            "description": "1-based line in the submitted text, if known"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column",
+            "description": "1-based column in the submitted text, if known"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "message",
+          "path",
+          "line",
+          "column"
+        ],
+        "title": "ConfigIssue"
+      },
+      "CreateNodesResult": {
+        "properties": {
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/NodeSummary"
+            },
+            "type": "array",
+            "title": "Created"
+          },
+          "brokers_added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Brokers Added"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created",
+          "brokers_added"
+        ],
+        "title": "CreateNodesResult"
+      },
+      "DeviceView": {
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "title": "Device Id"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricView"
+            },
+            "type": "array",
+            "title": "Metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id",
+          "metrics"
+        ],
+        "title": "DeviceView"
+      },
+      "ErrorBody": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorBody"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "nodes": {
+            "type": "integer",
+            "title": "Nodes"
+          },
+          "event_subscribers": {
+            "type": "integer",
+            "title": "Event Subscribers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "nodes",
+          "event_subscribers"
+        ],
+        "title": "Health"
+      },
+      "MetricView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device",
+            "description": "Owning device id, or null for a node-level metric"
+          },
+          "data_type": {
+            "type": "string",
+            "title": "Data Type",
+            "description": "Sparkplug datatype name, e.g. 'FLOAT'"
+          },
+          "value": {
+            "title": "Value",
+            "description": "JSON-encoded value; see 'Metric values' in the API docs"
+          },
+          "is_null": {
+            "type": "boolean",
+            "title": "Is Null"
+          },
+          "writable": {
+            "type": "boolean",
+            "title": "Writable",
+            "description": "Whether NCMD/DCMD may write it (REST always can)"
+          },
+          "timestamp": {
+            "type": "integer",
+            "title": "Timestamp",
+            "description": "Unix milliseconds of the last value change"
+          },
+          "properties": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Properties"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type",
+            "description": "MIME type of the value, sent as MetaData in the BIRTH (e.g. 'application/json'), or null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "device",
+          "data_type",
+          "value",
+          "is_null",
+          "writable",
+          "timestamp"
+        ],
+        "title": "MetricView"
+      },
+      "NodeDetail": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "'group_id/edge_node_id'"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "edge_node_id": {
+            "type": "string",
+            "title": "Edge Node Id"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "description": "Name of the broker the node is connected to, or connecting to"
+          },
+          "brokers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Brokers",
+            "description": "Every broker the node may use, in order of preference. With more than one, the node moves to the next when its connection is lost or its Primary Host is offline there"
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "Session state: idle, connecting, waiting_for_host, online, birth_failed"
+          },
+          "state_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Detail",
+            "description": "Why the node is in this state (e.g. a birth that is too large), if known"
+          },
+          "stopping": {
+            "type": "boolean",
+            "title": "Stopping",
+            "description": "True while the node is being deleted"
+          },
+          "bd_seq": {
+            "type": "integer",
+            "title": "Bd Seq"
+          },
+          "mqtt_version": {
+            "type": "string",
+            "title": "Mqtt Version"
+          },
+          "device_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Device Ids"
+          },
+          "metric_count": {
+            "type": "integer",
+            "title": "Metric Count",
+            "description": "Node-level plus device metrics"
+          },
+          "client_id": {
+            "type": "string",
+            "title": "Client Id"
+          },
+          "primary_host_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Host Id"
+          },
+          "primary_host_state": {
+            "type": "string",
+            "enum": [
+              "3.0",
+              "2.2"
+            ],
+            "title": "Primary Host State",
+            "description": "STATE form the Primary Host publishes: Sparkplug 3.0 or legacy 2.2"
+          },
+          "aliases": {
+            "type": "boolean",
+            "title": "Aliases"
+          },
+          "datatypes_in_data": {
+            "type": "boolean",
+            "title": "Datatypes In Data",
+            "description": "NDATA/DDATA metrics carry their datatype"
+          },
+          "publish_interval_ms": {
+            "type": "integer",
+            "title": "Publish Interval Ms"
+          },
+          "packet_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packet Limit",
+            "description": "Effective max MQTT packet size, if any"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricView"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceView"
+            },
+            "type": "array",
+            "title": "Devices",
+            "description": "Every device with its metrics; empty when requested with include_devices=false"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "group_id",
+          "edge_node_id",
+          "broker",
+          "brokers",
+          "state",
+          "state_detail",
+          "stopping",
+          "bd_seq",
+          "mqtt_version",
+          "device_ids",
+          "metric_count",
+          "client_id",
+          "primary_host_id",
+          "primary_host_state",
+          "aliases",
+          "datatypes_in_data",
+          "publish_interval_ms",
+          "packet_limit",
+          "metrics",
+          "devices"
+        ],
+        "title": "NodeDetail"
+      },
+      "NodePreview": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "'group_id/edge_node_id'"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "edge_node_id": {
+            "type": "string",
+            "title": "Edge Node Id"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "description": "The broker it would connect to first"
+          },
+          "brokers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Brokers",
+            "description": "Every broker it would use, in order"
+          },
+          "device_count": {
+            "type": "integer",
+            "title": "Device Count"
+          },
+          "metric_count": {
+            "type": "integer",
+            "title": "Metric Count",
+            "description": "Configured node-level plus device metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "group_id",
+          "edge_node_id",
+          "broker",
+          "brokers",
+          "device_count",
+          "metric_count"
+        ],
+        "title": "NodePreview"
+      },
+      "NodeSettingsPatch": {
+        "properties": {
+          "broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker",
+            "description": "A known broker's name, or a list in order of preference. Can't be null."
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id",
+            "description": "MQTT client id; null: alternator-<group>-<edge>"
+          },
+          "primary_host_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Host Id",
+            "description": "Wait for this Primary Host's STATE online; null: none"
+          },
+          "primary_host_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "3.0",
+                  "2.2"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Host State",
+            "description": "Which STATE the Primary Host publishes"
+          },
+          "aliases": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliases",
+            "description": "DATA messages by alias"
+          },
+          "datatypes_in_data": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datatypes In Data",
+            "description": "NDATA/DDATA metrics carry their datatype"
+          },
+          "publish_interval_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 10.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publish Interval Ms",
+            "description": "How often changes are flushed as NDATA/DDATA"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NodeSettingsPatch",
+        "description": "Settings to change on a running node. Leave a field out to keep it; `null` puts it\nback to its default. The node publishes its deaths, reconnects with the new settings\nand births again; its metric values and devices are kept, and bdSeq carries on."
+      },
+      "NodeSummary": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "'group_id/edge_node_id'"
+          },
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "edge_node_id": {
+            "type": "string",
+            "title": "Edge Node Id"
+          },
+          "broker": {
+            "type": "string",
+            "title": "Broker",
+            "description": "Name of the broker the node is connected to, or connecting to"
+          },
+          "brokers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Brokers",
+            "description": "Every broker the node may use, in order of preference. With more than one, the node moves to the next when its connection is lost or its Primary Host is offline there"
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "description": "Session state: idle, connecting, waiting_for_host, online, birth_failed"
+          },
+          "state_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Detail",
+            "description": "Why the node is in this state (e.g. a birth that is too large), if known"
+          },
+          "stopping": {
+            "type": "boolean",
+            "title": "Stopping",
+            "description": "True while the node is being deleted"
+          },
+          "bd_seq": {
+            "type": "integer",
+            "title": "Bd Seq"
+          },
+          "mqtt_version": {
+            "type": "string",
+            "title": "Mqtt Version"
+          },
+          "device_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Device Ids"
+          },
+          "metric_count": {
+            "type": "integer",
+            "title": "Metric Count",
+            "description": "Node-level plus device metrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "group_id",
+          "edge_node_id",
+          "broker",
+          "brokers",
+          "state",
+          "state_detail",
+          "stopping",
+          "bd_seq",
+          "mqtt_version",
+          "device_ids",
+          "metric_count"
+        ],
+        "title": "NodeSummary"
+      },
+      "ScriptCheck": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "No errors: the script would start (warnings allowed)"
+          },
+          "ran": {
+            "type": "boolean",
+            "title": "Ran",
+            "description": "The dry run got as far as sim.run()"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ScriptProblem"
+            },
+            "type": "array",
+            "title": "Problems",
+            "description": "Code checks and dry run together, in line order"
+          },
+          "nodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Nodes",
+            "description": "Nodes the script names that exist ('group/edge')"
+          },
+          "devices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Devices",
+            "description": "Devices it names that exist ('group/edge/device')"
+          },
+          "metrics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Metrics",
+            "description": "Metrics it names that exist (full paths)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "ran",
+          "problems",
+          "nodes",
+          "devices",
+          "metrics"
+        ],
+        "title": "ScriptCheck"
+      },
+      "ScriptDetail": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "stopped",
+              "running",
+              "stopping",
+              "exited",
+              "failed"
+            ],
+            "title": "State",
+            "description": "stopped (never started, or stopped on request), running, stopping, exited (ended by itself with code 0), failed (ended with an error, or couldn't start)"
+          },
+          "pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pid",
+            "description": "The child process's id while it runs"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code",
+            "description": "How the last run ended; negative means killed by that signal"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At",
+            "description": "Unix milliseconds the last run started"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At",
+            "description": "Unix milliseconds the last run ended"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why the last run failed: its traceback if it printed one, else how it ended"
+          },
+          "restart_needed": {
+            "type": "boolean",
+            "title": "Restart Needed",
+            "description": "Running, but the source has been replaced since it started"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size",
+            "description": "Source size in bytes"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "pid",
+          "exit_code",
+          "started_at",
+          "ended_at",
+          "error",
+          "restart_needed",
+          "size",
+          "source"
+        ],
+        "title": "ScriptDetail"
+      },
+      "ScriptList": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Whether hosted scripts are on (the backend was started with ALTERNATOR_SCRIPTS=enabled). When off, every other /api/scripts call answers 403."
+          },
+          "scripts": {
+            "items": {
+              "$ref": "#/components/schemas/ScriptView"
+            },
+            "type": "array",
+            "title": "Scripts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "scripts"
+        ],
+        "title": "ScriptList"
+      },
+      "ScriptOutputLine": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "Increases by one per line, across runs"
+          },
+          "ts": {
+            "type": "integer",
+            "title": "Ts",
+            "description": "Unix milliseconds the line was read"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "system": {
+            "type": "boolean",
+            "title": "System",
+            "description": "A line the backend added (started, stopped, exited...), not script output"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "ts",
+          "text",
+          "system"
+        ],
+        "title": "ScriptOutputLine"
+      },
+      "ScriptProblem": {
+        "properties": {
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line",
+            "description": "1-based; null when the problem has no line"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column",
+            "description": "1-based column where it starts, if known"
+          },
+          "end_column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Column",
+            "description": "1-based column just past its end, if known"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity",
+            "description": "error: the script fails (or won't start) because of it; warning: worth a look"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "column",
+          "end_column",
+          "severity",
+          "message"
+        ],
+        "title": "ScriptProblem"
+      },
+      "ScriptView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "stopped",
+              "running",
+              "stopping",
+              "exited",
+              "failed"
+            ],
+            "title": "State",
+            "description": "stopped (never started, or stopped on request), running, stopping, exited (ended by itself with code 0), failed (ended with an error, or couldn't start)"
+          },
+          "pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pid",
+            "description": "The child process's id while it runs"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exit Code",
+            "description": "How the last run ended; negative means killed by that signal"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At",
+            "description": "Unix milliseconds the last run started"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At",
+            "description": "Unix milliseconds the last run ended"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "Why the last run failed: its traceback if it printed one, else how it ended"
+          },
+          "restart_needed": {
+            "type": "boolean",
+            "title": "Restart Needed",
+            "description": "Running, but the source has been replaced since it started"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size",
+            "description": "Source size in bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "pid",
+          "exit_code",
+          "started_at",
+          "ended_at",
+          "error",
+          "restart_needed",
+          "size"
+        ],
+        "title": "ScriptView"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValidationReport": {
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "Valid",
+            "description": "True if POST /api/nodes would accept this document now"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ConfigIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NodePreview"
+            },
+            "type": "array",
+            "title": "Nodes",
+            "description": "The nodes the document declares (empty unless it passed the schema check)"
+          },
+          "brokers_added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Brokers Added",
+            "description": "Brokers it declares that are not known yet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valid",
+          "issues",
+          "nodes",
+          "brokers_added"
+        ],
+        "title": "ValidationReport",
+        "description": "Outcome of a dry run: what ``POST /api/nodes`` would do with the same body."
+      },
+      "ValueWrite": {
+        "properties": {
+          "value": {
+            "title": "Value",
+            "description": "New value (JSON-encoded per the metric's datatype); null sets null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "ValueWrite"
+      },
+      "ValuesPatch": {
+        "properties": {
+          "metrics": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metrics",
+            "description": "Node-level metric -> value"
+          },
+          "devices": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Devices",
+            "description": "Device id -> (metric -> value)"
+          }
+        },
+        "type": "object",
+        "title": "ValuesPatch",
+        "description": "Several values applied together: they go out in one NDATA plus one DDATA per device."
+      },
+      "BrokerConfig": {
+        "additionalProperties": false,
+        "description": "Schema for one named MQTT broker connection.\n\nBrokers are declared once under ``brokers:`` and referenced by name from\neach node, so credentials are not repeated per node. There is no\nbroker-level client id: every node is its own MQTT client and needs a\nunique id (see :attr:`NodeConfig.client_id`).",
+        "properties": {
+          "host": {
+            "description": "The broker's host name or IP address.",
+            "minLength": 1,
+            "title": "Host",
+            "type": "string"
+          },
+          "port": {
+            "default": 1883,
+            "description": "Defaults to 1883, or 8883 with TLS.",
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "Port",
+            "type": "integer"
+          },
+          "keepalive": {
+            "default": 60,
+            "description": "MQTT keepalive, in seconds.",
+            "minimum": 1,
+            "title": "Keepalive",
+            "type": "integer"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "User name for the broker, if it wants one.",
+            "title": "Username"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "In the startup config file, ``${VAR}`` takes it from an environment variable.\nNever returned by the API.",
+            "title": "Password"
+          },
+          "mqtt_version": {
+            "default": "3.1.1",
+            "description": "The MQTT protocol version to connect with.",
+            "enum": [
+              "3.1.1",
+              "5.0"
+            ],
+            "title": "Mqtt Version",
+            "type": "string"
+          },
+          "max_payload_bytes": {
+            "anyOf": [
+              {
+                "minimum": 1024,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Largest MQTT packet alternator will publish to this broker. With MQTT 5,\na smaller limit advertised by the broker takes precedence. Unset: no limit\nbeyond what the broker advertises.",
+            "title": "Max Payload Bytes"
+          },
+          "tls": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "$ref": "#/components/schemas/TlsConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Connect over TLS: ``true``, or a mapping of TLS settings (``ca_file``, ...)."
+          }
+        },
+        "required": [
+          "host"
+        ],
+        "title": "BrokerConfig",
+        "type": "object"
+      },
+      "DataType": {
+        "description": "Sparkplug B metric data types.",
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34
+        ],
+        "title": "DataType",
+        "type": "integer"
+      },
+      "DeviceConfig": {
+        "additionalProperties": false,
+        "description": "Schema for a Sparkplug B device (a named bag of metrics).",
+        "properties": {
+          "device_id": {
+            "description": "The Sparkplug device id, unique within its node.",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "metrics": {
+            "description": "The device's metrics, published in its DBIRTH.",
+            "items": {
+              "$ref": "#/components/schemas/MetricConfig"
+            },
+            "title": "Metrics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "device_id"
+        ],
+        "title": "DeviceConfig",
+        "type": "object"
+      },
+      "MetricConfig": {
+        "additionalProperties": false,
+        "description": "Schema for a single Sparkplug B metric.",
+        "properties": {
+          "name": {
+            "description": "The metric's name, unique within its node or device. A ``/`` in it is shown as\na folder by hosts such as Ignition (``Motor/Speed``).",
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "data_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "INT8",
+                  "INT16",
+                  "INT32",
+                  "INT64",
+                  "UINT8",
+                  "UINT16",
+                  "UINT32",
+                  "UINT64",
+                  "FLOAT",
+                  "DOUBLE",
+                  "BOOLEAN",
+                  "STRING",
+                  "DATETIME",
+                  "TEXT",
+                  "UUID",
+                  "DATASET",
+                  "BYTES",
+                  "FILE",
+                  "TEMPLATE",
+                  "PROPERTYSET",
+                  "PROPERTYSETLIST",
+                  "INT8_ARRAY",
+                  "INT16_ARRAY",
+                  "INT32_ARRAY",
+                  "INT64_ARRAY",
+                  "UINT8_ARRAY",
+                  "UINT16_ARRAY",
+                  "UINT32_ARRAY",
+                  "UINT64_ARRAY",
+                  "FLOAT_ARRAY",
+                  "DOUBLE_ARRAY",
+                  "BOOLEAN_ARRAY",
+                  "STRING_ARRAY",
+                  "DATETIME_ARRAY"
+                ],
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/DataType"
+              }
+            ],
+            "description": "The Sparkplug data type, by name (``FLOAT``, ``INT32``, ``DATASET``, ...)."
+          },
+          "initial_value": {
+            "default": null,
+            "description": "The value at startup, in the metric's type. Unset: the metric starts null.",
+            "title": "Initial Value"
+          },
+          "writable": {
+            "default": false,
+            "description": "Accept writes from host applications (NCMD/DCMD). The REST API, the web UI and\nscripts can always write.",
+            "title": "Writable",
+            "type": "boolean"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sent as the metric's MetaData content type in its BIRTH, e.g. ``application/json``\nfor a STRING holding JSON: Ignition's MQTT Engine then makes it a Document tag, and\nthe web UI edits it as JSON.",
+            "title": "Content Type"
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Sent as the metric's PropertySet in its BIRTH. Types are inferred: true/false Boolean, whole numbers Int32 (Int64 if larger), decimals Double, text String, dates DateTime, null a null String, mappings a nested PropertySet, lists of mappings a PropertySetList. Quality must be 0, 192 or 500. Example: {engUnit: rpm, engLow: 0.0, engHigh: 3000.0}.",
+            "title": "Properties"
+          }
+        },
+        "required": [
+          "name",
+          "data_type"
+        ],
+        "title": "MetricConfig",
+        "type": "object"
+      },
+      "NodeConfig": {
+        "additionalProperties": false,
+        "description": "Schema for a Sparkplug B edge node.",
+        "properties": {
+          "group_id": {
+            "description": "The Sparkplug group id, the first part of the node's topics.",
+            "title": "Group Id",
+            "type": "string"
+          },
+          "edge_node_id": {
+            "description": "The Sparkplug edge node id, unique within its group.",
+            "title": "Edge Node Id",
+            "type": "string"
+          },
+          "metrics": {
+            "description": "Node-level metrics, published in the NBIRTH. ``bdSeq`` and\n``Node Control/Rebirth`` are added by alternator and can't be declared.",
+            "items": {
+              "$ref": "#/components/schemas/MetricConfig"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "devices": {
+            "description": "The node's devices.",
+            "items": {
+              "$ref": "#/components/schemas/DeviceConfig"
+            },
+            "title": "Devices",
+            "type": "array"
+          },
+          "primary_host_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "If set, wait for this Primary Host Application's STATE online before birthing.",
+            "title": "Primary Host Id"
+          },
+          "primary_host_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "3.0",
+                  "2.2"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  3.0,
+                  2.2
+                ],
+                "type": "number"
+              }
+            ],
+            "default": "3.0",
+            "description": "Which STATE the Primary Host publishes: Sparkplug 3.0 (``spBv1.0/STATE/<id>``,\nJSON) or the legacy Sparkplug 2.2 form (``STATE/<id>``, ``ONLINE``/``OFFLINE``).",
+            "title": "Primary Host State"
+          },
+          "aliases": {
+            "default": true,
+            "description": "Assign metric aliases at birth and publish DATA by alias only.",
+            "title": "Aliases",
+            "type": "boolean"
+          },
+          "datatypes_in_data": {
+            "default": false,
+            "description": "Also send each metric's datatype in NDATA/DDATA. Sparkplug says DATA messages\nshould leave it out (a host takes it from the BIRTH), but some tools, such as\nMQTT.fx, can't decode a DATA message without it.",
+            "title": "Datatypes In Data",
+            "type": "boolean"
+          },
+          "publish_interval_ms": {
+            "default": 100,
+            "description": "How often accumulated metric changes are flushed as NDATA/DDATA.",
+            "minimum": 10,
+            "title": "Publish Interval Ms",
+            "type": "integer"
+          },
+          "broker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Name of the broker (under ``brokers:``) to connect to, or a list of names in order\nof preference; optional if only one is declared. With several, the node is connected\nto one at a time and moves to the next when the connection is lost or its Primary\nHost is offline there.",
+            "title": "Broker"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "MQTT client id; defaults to ``alternator-<group_id>-<edge_node_id>``.",
+            "title": "Client Id"
+          }
+        },
+        "required": [
+          "group_id",
+          "edge_node_id"
+        ],
+        "title": "NodeConfig",
+        "type": "object"
+      },
+      "TlsConfig": {
+        "additionalProperties": false,
+        "description": "TLS for a broker connection. ``tls: true`` is the same as an empty mapping:\nverify the broker against the system's CA certificates.",
+        "properties": {
+          "ca_file": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "CA certificate(s), PEM, to verify the broker with instead of the system's.",
+            "title": "Ca File"
+          },
+          "cert_file": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Client certificate, PEM, for brokers that require one.",
+            "title": "Cert File"
+          },
+          "key_file": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The client certificate's private key, if it isn't in ``cert_file``.",
+            "title": "Key File"
+          },
+          "insecure": {
+            "default": false,
+            "description": "Don't verify the broker's certificate or host name. For test setups only.",
+            "title": "Insecure",
+            "type": "boolean"
+          }
+        },
+        "title": "TlsConfig",
+        "type": "object"
+      },
+      "AlternatorConfig": {
+        "additionalProperties": false,
+        "description": "Top-level alternator configuration document.",
+        "properties": {
+          "brokers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BrokerConfig"
+            },
+            "description": "MQTT brokers by name; nodes refer to them by that name.",
+            "title": "Brokers",
+            "type": "object"
+          },
+          "nodes": {
+            "description": "The edge nodes to simulate.",
+            "items": {
+              "$ref": "#/components/schemas/NodeConfig"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "title": "AlternatorConfig",
+        "type": "object"
+      }
+    }
+  }
+}

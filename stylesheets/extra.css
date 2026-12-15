@@ -1,0 +1,63 @@
+/* alternator's colours (the web UI's --alt-primary), and a light header like
+   the UI's top bar instead of Material's coloured one. */
+
+:root {
+  --md-text-font-family: "IBM Plex Sans", "Inter", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --md-code-font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: #1e5aa8;
+  --md-primary-fg-color--light: #3d7dd8;
+  --md-primary-fg-color--dark: #174782;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #ffffffb3;
+}
+[data-md-color-accent="custom"] {
+  --md-accent-fg-color: #3d7dd8;
+  --md-accent-fg-color--transparent: #3d7dd81a;
+}
+[data-md-color-scheme="slate"][data-md-color-primary="custom"] {
+  --md-primary-fg-color: #8fb8f0;
+  --md-primary-fg-color--light: #b5d0f5;
+  --md-primary-fg-color--dark: #5d94e0;
+  --md-typeset-a-color: #8fb8f0;
+}
+[data-md-color-scheme="slate"][data-md-color-accent="custom"] {
+  --md-accent-fg-color: #b5d0f5;
+}
+
+.md-header,
+.md-tabs {
+  background-color: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+}
+.md-header {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-header--shadow {
+  box-shadow: none;
+}
+.md-tabs {
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  color: var(--md-primary-fg-color);
+}
+.md-header__button.md-logo img {
+  height: 1.8rem;
+}
+[data-md-color-scheme="slate"] .md-header__button.md-logo img {
+  content: url("../assets/alternator-mark-dark.svg");
+}
+.md-search__form {
+  background-color: var(--md-default-fg-color--lightest);
+}
+
+/* Reference tables: keep the setting and type columns from wrapping badly. */
+.md-typeset table:not([class]) td:first-child code {
+  white-space: nowrap;
+}

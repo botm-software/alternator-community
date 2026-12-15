@@ -1,0 +1,466 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "BrokerConfig": {
+      "additionalProperties": false,
+      "description": "Schema for one named MQTT broker connection.\n\nBrokers are declared once under ``brokers:`` and referenced by name from\neach node, so credentials are not repeated per node. There is no\nbroker-level client id: every node is its own MQTT client and needs a\nunique id (see :attr:`NodeConfig.client_id`).",
+      "properties": {
+        "host": {
+          "description": "The broker's host name or IP address.",
+          "minLength": 1,
+          "title": "Host",
+          "type": "string"
+        },
+        "port": {
+          "default": 1883,
+          "description": "Defaults to 1883, or 8883 with TLS.",
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port",
+          "type": "integer"
+        },
+        "keepalive": {
+          "default": 60,
+          "description": "MQTT keepalive, in seconds.",
+          "minimum": 1,
+          "title": "Keepalive",
+          "type": "integer"
+        },
+        "username": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "User name for the broker, if it wants one.",
+          "title": "Username"
+        },
+        "password": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "In the startup config file, ``${VAR}`` takes it from an environment variable.\nNever returned by the API.",
+          "title": "Password"
+        },
+        "mqtt_version": {
+          "default": "3.1.1",
+          "description": "The MQTT protocol version to connect with.",
+          "enum": [
+            "3.1.1",
+            "5.0"
+          ],
+          "title": "Mqtt Version",
+          "type": "string"
+        },
+        "max_payload_bytes": {
+          "anyOf": [
+            {
+              "minimum": 1024,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Largest MQTT packet alternator will publish to this broker. With MQTT 5,\na smaller limit advertised by the broker takes precedence. Unset: no limit\nbeyond what the broker advertises.",
+          "title": "Max Payload Bytes"
+        },
+        "tls": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/TlsConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Connect over TLS: ``true``, or a mapping of TLS settings (``ca_file``, ...)."
+        }
+      },
+      "required": [
+        "host"
+      ],
+      "title": "BrokerConfig",
+      "type": "object"
+    },
+    "DataType": {
+      "description": "Sparkplug B metric data types.",
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ],
+      "title": "DataType",
+      "type": "integer"
+    },
+    "DeviceConfig": {
+      "additionalProperties": false,
+      "description": "Schema for a Sparkplug B device (a named bag of metrics).",
+      "properties": {
+        "device_id": {
+          "description": "The Sparkplug device id, unique within its node.",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "metrics": {
+          "description": "The device's metrics, published in its DBIRTH.",
+          "items": {
+            "$ref": "#/$defs/MetricConfig"
+          },
+          "title": "Metrics",
+          "type": "array"
+        }
+      },
+      "required": [
+        "device_id"
+      ],
+      "title": "DeviceConfig",
+      "type": "object"
+    },
+    "MetricConfig": {
+      "additionalProperties": false,
+      "description": "Schema for a single Sparkplug B metric.",
+      "properties": {
+        "name": {
+          "description": "The metric's name, unique within its node or device. A ``/`` in it is shown as\na folder by hosts such as Ignition (``Motor/Speed``).",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "data_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "INT8",
+                "INT16",
+                "INT32",
+                "INT64",
+                "UINT8",
+                "UINT16",
+                "UINT32",
+                "UINT64",
+                "FLOAT",
+                "DOUBLE",
+                "BOOLEAN",
+                "STRING",
+                "DATETIME",
+                "TEXT",
+                "UUID",
+                "DATASET",
+                "BYTES",
+                "FILE",
+                "TEMPLATE",
+                "PROPERTYSET",
+                "PROPERTYSETLIST",
+                "INT8_ARRAY",
+                "INT16_ARRAY",
+                "INT32_ARRAY",
+                "INT64_ARRAY",
+                "UINT8_ARRAY",
+                "UINT16_ARRAY",
+                "UINT32_ARRAY",
+                "UINT64_ARRAY",
+                "FLOAT_ARRAY",
+                "DOUBLE_ARRAY",
+                "BOOLEAN_ARRAY",
+                "STRING_ARRAY",
+                "DATETIME_ARRAY"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/DataType"
+            }
+          ],
+          "description": "The Sparkplug data type, by name (``FLOAT``, ``INT32``, ``DATASET``, ...)."
+        },
+        "initial_value": {
+          "default": null,
+          "description": "The value at startup, in the metric's type. Unset: the metric starts null.",
+          "title": "Initial Value"
+        },
+        "writable": {
+          "default": false,
+          "description": "Accept writes from host applications (NCMD/DCMD). The REST API, the web UI and\nscripts can always write.",
+          "title": "Writable",
+          "type": "boolean"
+        },
+        "content_type": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sent as the metric's MetaData content type in its BIRTH, e.g. ``application/json``\nfor a STRING holding JSON: Ignition's MQTT Engine then makes it a Document tag, and\nthe web UI edits it as JSON.",
+          "title": "Content Type"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Sent as the metric's PropertySet in its BIRTH. Types are inferred: true/false Boolean, whole numbers Int32 (Int64 if larger), decimals Double, text String, dates DateTime, null a null String, mappings a nested PropertySet, lists of mappings a PropertySetList. Quality must be 0, 192 or 500. Example: {engUnit: rpm, engLow: 0.0, engHigh: 3000.0}.",
+          "title": "Properties"
+        }
+      },
+      "required": [
+        "name",
+        "data_type"
+      ],
+      "title": "MetricConfig",
+      "type": "object"
+    },
+    "NodeConfig": {
+      "additionalProperties": false,
+      "description": "Schema for a Sparkplug B edge node.",
+      "properties": {
+        "group_id": {
+          "description": "The Sparkplug group id, the first part of the node's topics.",
+          "title": "Group Id",
+          "type": "string"
+        },
+        "edge_node_id": {
+          "description": "The Sparkplug edge node id, unique within its group.",
+          "title": "Edge Node Id",
+          "type": "string"
+        },
+        "metrics": {
+          "description": "Node-level metrics, published in the NBIRTH. ``bdSeq`` and\n``Node Control/Rebirth`` are added by alternator and can't be declared.",
+          "items": {
+            "$ref": "#/$defs/MetricConfig"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "devices": {
+          "description": "The node's devices.",
+          "items": {
+            "$ref": "#/$defs/DeviceConfig"
+          },
+          "title": "Devices",
+          "type": "array"
+        },
+        "primary_host_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "If set, wait for this Primary Host Application's STATE online before birthing.",
+          "title": "Primary Host Id"
+        },
+        "primary_host_state": {
+          "anyOf": [
+            {
+              "enum": [
+                "3.0",
+                "2.2"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                3.0,
+                2.2
+              ],
+              "type": "number"
+            }
+          ],
+          "default": "3.0",
+          "description": "Which STATE the Primary Host publishes: Sparkplug 3.0 (``spBv1.0/STATE/<id>``,\nJSON) or the legacy Sparkplug 2.2 form (``STATE/<id>``, ``ONLINE``/``OFFLINE``).",
+          "title": "Primary Host State"
+        },
+        "aliases": {
+          "default": true,
+          "description": "Assign metric aliases at birth and publish DATA by alias only.",
+          "title": "Aliases",
+          "type": "boolean"
+        },
+        "datatypes_in_data": {
+          "default": false,
+          "description": "Also send each metric's datatype in NDATA/DDATA. Sparkplug says DATA messages\nshould leave it out (a host takes it from the BIRTH), but some tools, such as\nMQTT.fx, can't decode a DATA message without it.",
+          "title": "Datatypes In Data",
+          "type": "boolean"
+        },
+        "publish_interval_ms": {
+          "default": 100,
+          "description": "How often accumulated metric changes are flushed as NDATA/DDATA.",
+          "minimum": 10,
+          "title": "Publish Interval Ms",
+          "type": "integer"
+        },
+        "broker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Name of the broker (under ``brokers:``) to connect to, or a list of names in order\nof preference; optional if only one is declared. With several, the node is connected\nto one at a time and moves to the next when the connection is lost or its Primary\nHost is offline there.",
+          "title": "Broker"
+        },
+        "client_id": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "MQTT client id; defaults to ``alternator-<group_id>-<edge_node_id>``.",
+          "title": "Client Id"
+        }
+      },
+      "required": [
+        "group_id",
+        "edge_node_id"
+      ],
+      "title": "NodeConfig",
+      "type": "object"
+    },
+    "TlsConfig": {
+      "additionalProperties": false,
+      "description": "TLS for a broker connection. ``tls: true`` is the same as an empty mapping:\nverify the broker against the system's CA certificates.",
+      "properties": {
+        "ca_file": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CA certificate(s), PEM, to verify the broker with instead of the system's.",
+          "title": "Ca File"
+        },
+        "cert_file": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Client certificate, PEM, for brokers that require one.",
+          "title": "Cert File"
+        },
+        "key_file": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The client certificate's private key, if it isn't in ``cert_file``.",
+          "title": "Key File"
+        },
+        "insecure": {
+          "default": false,
+          "description": "Don't verify the broker's certificate or host name. For test setups only.",
+          "title": "Insecure",
+          "type": "boolean"
+        }
+      },
+      "title": "TlsConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Top-level alternator configuration document.",
+  "properties": {
+    "brokers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/BrokerConfig"
+      },
+      "description": "MQTT brokers by name; nodes refer to them by that name.",
+      "title": "Brokers",
+      "type": "object"
+    },
+    "nodes": {
+      "description": "The edge nodes to simulate.",
+      "items": {
+        "$ref": "#/$defs/NodeConfig"
+      },
+      "title": "Nodes",
+      "type": "array"
+    }
+  },
+  "title": "alternator configuration",
+  "type": "object"
+}

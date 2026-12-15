@@ -1,0 +1,5569 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Sparkplug B edge node simulator">
+      
+      
+      
+        <link rel="canonical" href="https://botm-software.github.io/alternator-community/reference/api/">
+      
+      
+        <link rel="prev" href="../data-types/">
+      
+      
+        <link rel="next" href="../events/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>REST API - alternator</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#rest-api-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="alternator" class="md-header__button md-logo" aria-label="alternator" data-md-component="logo">
+      
+  <img src="../../assets/alternator-mark.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            alternator
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              REST API
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Use the system's setting"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Use the system's setting" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/configuration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../scripting/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Scripting
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../running/docker/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Running
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../config/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../support/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting help
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="alternator" class="md-nav__button md-logo" aria-label="alternator" data-md-component="logo">
+      
+  <img src="../../assets/alternator-mark.svg" alt="logo">
+
+    </a>
+    alternator
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/brokers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brokers, TLS and secrets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/hosts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working with host applications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/web-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The web UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/rest-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The REST API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scripting/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripting
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Scripting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scripting/basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Values and tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scripting/reactions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reacting to events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scripting/helpers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Helpers and node actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scripting/hosted/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hosted scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scripting/examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Running
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/kubernetes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kubernetes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../running/settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../data-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REST API
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REST API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="System">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/config
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nodes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Nodes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/validate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patch-api-nodes-group-id-edge-node-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/nodes/{group_id}/{edge_node_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-api-nodes-group-id-edge-node-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/nodes/{group_id}/{edge_node_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-group-id-edge-node-id-rebirth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/{group_id}/{edge_node_id}/rebirth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-group-id-edge-node-id-death" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/{group_id}/{edge_node_id}/death
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Devices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Devices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices-device-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-group-id-edge-node-id-devices-device-id-rebirth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/rebirth
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metrics
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Metrics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#patch-api-nodes-group-id-edge-node-id-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/nodes/{group_id}/{edge_node_id}/values
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-api-nodes-group-id-edge-node-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/nodes/{group_id}/{edge_node_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices-device-id-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#brokers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Brokers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Brokers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-brokers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/brokers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hosted scripts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hosted scripts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/scripts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-lint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/lint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-scripts-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/scripts/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-api-scripts-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/scripts/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-api-scripts-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/scripts/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-name-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/{name}/start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-name-stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/{name}/stop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-name-restart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/{name}/restart
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-scripts-name-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/scripts/{name}/output
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Events">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#brokerview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BrokerView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configissue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ConfigIssue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#createnodesresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CreateNodesResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deviceview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeviceView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errorbody" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrorBody
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#metricview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MetricView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodedetail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodeDetail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodepreview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodePreview
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodesettingspatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodeSettingsPatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodesummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodeSummary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptcheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptCheck
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptdetail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptDetail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptlist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptList
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptoutputline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptOutputLine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptproblem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptProblem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#validationreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValidationReport
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valuewrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValueWrite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valuespatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValuesPatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sparkplug/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sparkplug behaviour
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#system" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="System">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/config
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nodes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Nodes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/validate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#patch-api-nodes-group-id-edge-node-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/nodes/{group_id}/{edge_node_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-api-nodes-group-id-edge-node-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/nodes/{group_id}/{edge_node_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-group-id-edge-node-id-rebirth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/{group_id}/{edge_node_id}/rebirth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-group-id-edge-node-id-death" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/{group_id}/{edge_node_id}/death
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Devices
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Devices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices-device-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-nodes-group-id-edge-node-id-devices-device-id-rebirth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/rebirth
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metrics
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Metrics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#patch-api-nodes-group-id-edge-node-id-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PATCH /api/nodes/{group_id}/{edge_node_id}/values
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-api-nodes-group-id-edge-node-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/nodes/{group_id}/{edge_node_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices-device-id-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#brokers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Brokers
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Brokers">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-brokers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/brokers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hosted-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hosted scripts
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hosted scripts">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/scripts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-lint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/lint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-scripts-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/scripts/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#put-api-scripts-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PUT /api/scripts/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete-api-scripts-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DELETE /api/scripts/{name}
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-name-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/{name}/start
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-name-stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/{name}/stop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#post-api-scripts-name-restart" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        POST /api/scripts/{name}/restart
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-api-scripts-name-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/scripts/{name}/output
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Events
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Events">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-api-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GET /api/events
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Models
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#brokerview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BrokerView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configissue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ConfigIssue
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#createnodesresult" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CreateNodesResult
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deviceview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeviceView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errorbody" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ErrorBody
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#health" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#metricview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MetricView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodedetail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodeDetail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodepreview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodePreview
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodesettingspatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodeSettingsPatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nodesummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        NodeSummary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptcheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptCheck
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptdetail" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptDetail
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptlist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptList
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptoutputline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptOutputLine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptproblem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptProblem
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scriptview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ScriptView
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#validationreport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValidationReport
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valuewrite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValueWrite
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#valuespatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ValuesPatch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<!-- Generated by docs-site/scripts/generate.py from docs-site/templates/reference/api.md.
+     Edit that file, not this one. -->
+
+<h1 id="rest-api-reference">REST API reference<a class="headerlink" href="#rest-api-reference" title="Permanent link">&para;</a></h1>
+<p>Every endpoint of alternator's REST API, generated from its OpenAPI
+document (<a href="../openapi.json"><code>openapi.json</code></a>). For common tasks with examples,
+see <a href="../../guides/rest-api/">The REST API</a>.</p>
+<ul>
+<li>Everything is under <code>/api</code> on alternator's port.</li>
+<li>Node, device and metric names go in the path as they are, URL-encoded. A
+  metric name may contain <code>/</code>.</li>
+<li>Values are JSON, encoded by data type; see <a href="../data-types/">Data types</a>.</li>
+<li>Errors are <code>{"detail": "..."}</code>, with 404 for something that doesn't exist,
+  409 for a conflict with the current state, and 422 for an invalid request.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Try it</p>
+<p>A running alternator serves interactive API docs at <code>/docs</code>, where you
+can call each endpoint from your browser.</p>
+</div>
+<h2 id="system">System<a class="headerlink" href="#system" title="Permanent link">&para;</a></h2>
+<h3 id="get-api-health"><code>GET /api/health</code><a class="headerlink" href="#get-api-health" title="Permanent link">&para;</a></h3>
+<p>Health.</p>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#health">Health</a></td>
+<td>Successful Response</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-config"><code>GET /api/config</code><a class="headerlink" href="#get-api-config" title="Permanent link">&para;</a></h3>
+<p>Export the running configuration as YAML.</p>
+<p>Every running node and known broker, or only the nodes named by <code>node</code> (repeatable) and the brokers they use. The document can be loaded again with <code>POST /api/nodes</code> or as <code>ALTERNATOR_CONFIG</code>. Broker passwords are never included: each is replaced by a comment naming the environment variable it came from, if any.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node</code> (optional)</td>
+<td>query</td>
+<td>list of text or null</td>
+<td>A node to export, as <code>group_id/edge_node_id</code>. Omit for all.</td>
+</tr>
+<tr>
+<td><code>values</code> (optional)</td>
+<td>query</td>
+<td><code>"current"</code> | <code>"initial"</code></td>
+<td><code>current</code>: each metric's initial_value is its value now. <code>initial</code>: as configured. Default <code>"current"</code>.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>text</td>
+<td>The configuration document</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nodes">Nodes<a class="headerlink" href="#nodes" title="Permanent link">&para;</a></h2>
+<h3 id="get-api-nodes"><code>GET /api/nodes</code><a class="headerlink" href="#get-api-nodes" title="Permanent link">&para;</a></h3>
+<p>List Nodes.</p>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#nodesummary">NodeSummary</a></td>
+<td>Successful Response</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-nodes"><code>POST /api/nodes</code><a class="headerlink" href="#post-api-nodes" title="Permanent link">&para;</a></h3>
+<p>Create nodes (and brokers) from a configuration document.</p>
+<p>Body: an alternator configuration document, as YAML (<code>Content-Type: application/yaml</code>) or JSON -- the same format as the <code>ALTERNATOR_CONFIG</code> file. Brokers declared here are remembered and may be referenced by name in later requests. All-or-nothing: if any node is invalid or already exists, nothing is created.</p>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>application/json</code>: <a href="../config/#top-level">config: top level</a></li>
+<li><code>application/yaml</code>: text</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>201</td>
+<td><a href="#createnodesresult">CreateNodesResult</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-nodes-validate"><code>POST /api/nodes/validate</code><a class="headerlink" href="#post-api-nodes-validate" title="Permanent link">&para;</a></h3>
+<p>Check a configuration document without creating anything.</p>
+<p>Dry run of <code>POST /api/nodes</code> with the same body. Always answers 200 with a report: every problem found (YAML syntax, schema, values that don't fit their datatype, conflicts with running nodes and known brokers), each with its path and, where possible, its line and column in the submitted text; plus a preview of the nodes the document declares.</p>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>application/yaml</code>: text</li>
+<li><code>application/json</code>: <a href="../config/#top-level">config: top level</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#validationreport">ValidationReport</a></td>
+<td>Successful Response</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-nodes-group-id-edge-node-id"><code>GET /api/nodes/{group_id}/{edge_node_id}</code><a class="headerlink" href="#get-api-nodes-group-id-edge-node-id" title="Permanent link">&para;</a></h3>
+<p>Get Node.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>include_devices</code> (optional)</td>
+<td>query</td>
+<td>boolean</td>
+<td>Include every device's metrics. Large nodes: pass false and fetch devices one at a time. Default <code>true</code>.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#nodedetail">NodeDetail</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="patch-api-nodes-group-id-edge-node-id"><code>PATCH /api/nodes/{group_id}/{edge_node_id}</code><a class="headerlink" href="#patch-api-nodes-group-id-edge-node-id" title="Permanent link">&para;</a></h3>
+<p>Change a node's settings: it dies, reconnects with them, and births again.</p>
+<p>Session settings only: the node's group and edge node ids, metrics and devices can't change. The node publishes its DDEATHs and NDEATH, reconnects with the new settings, and births again; metric values are kept and bdSeq carries on. Answers once the node has restarted (it may still be connecting), with its devices left out. Leave a field out to keep it; <code>null</code> puts it back to its default.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>application/json</code>: <a href="#nodesettingspatch">NodeSettingsPatch</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#nodedetail">NodeDetail</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="delete-api-nodes-group-id-edge-node-id"><code>DELETE /api/nodes/{group_id}/{edge_node_id}</code><a class="headerlink" href="#delete-api-nodes-group-id-edge-node-id" title="Permanent link">&para;</a></h3>
+<p>Delete a node: publishes its DDEATHs and NDEATH, then removes it.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>204</td>
+<td></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-nodes-group-id-edge-node-id-rebirth"><code>POST /api/nodes/{group_id}/{edge_node_id}/rebirth</code><a class="headerlink" href="#post-api-nodes-group-id-edge-node-id-rebirth" title="Permanent link">&para;</a></h3>
+<p>Rebirth: republish births in-session if online; start a new session if dead.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#nodesummary">NodeSummary</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-nodes-group-id-edge-node-id-death"><code>POST /api/nodes/{group_id}/{edge_node_id}/death</code><a class="headerlink" href="#post-api-nodes-group-id-edge-node-id-death" title="Permanent link">&para;</a></h3>
+<p>Death: clean disconnect (DDEATHs + NDEATH); the node stays configured.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#nodesummary">NodeSummary</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h2 id="devices">Devices<a class="headerlink" href="#devices" title="Permanent link">&para;</a></h2>
+<h3 id="get-api-nodes-group-id-edge-node-id-devices"><code>GET /api/nodes/{group_id}/{edge_node_id}/devices</code><a class="headerlink" href="#get-api-nodes-group-id-edge-node-id-devices" title="Permanent link">&para;</a></h3>
+<p>List Devices.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#deviceview">DeviceView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-nodes-group-id-edge-node-id-devices-device-id"><code>GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}</code><a class="headerlink" href="#get-api-nodes-group-id-edge-node-id-devices-device-id" title="Permanent link">&para;</a></h3>
+<p>Get Device.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#deviceview">DeviceView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-nodes-group-id-edge-node-id-devices-device-id-rebirth"><code>POST /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/rebirth</code><a class="headerlink" href="#post-api-nodes-group-id-edge-node-id-devices-device-id-rebirth" title="Permanent link">&para;</a></h3>
+<p>Device rebirth: DDEATH then DBIRTH for this device only.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#nodesummary">NodeSummary</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h2 id="metrics">Metrics<a class="headerlink" href="#metrics" title="Permanent link">&para;</a></h2>
+<h3 id="patch-api-nodes-group-id-edge-node-id-values"><code>PATCH /api/nodes/{group_id}/{edge_node_id}/values</code><a class="headerlink" href="#patch-api-nodes-group-id-edge-node-id-values" title="Permanent link">&para;</a></h3>
+<p>Set several node and device metric values at once (all-or-nothing)</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>application/json</code>: <a href="#valuespatch">ValuesPatch</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#metricview">MetricView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-nodes-group-id-edge-node-id-metrics"><code>GET /api/nodes/{group_id}/{edge_node_id}/metrics</code><a class="headerlink" href="#get-api-nodes-group-id-edge-node-id-metrics" title="Permanent link">&para;</a></h3>
+<p>List Node Metrics.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#metricview">MetricView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-nodes-group-id-edge-node-id-metrics-name"><code>GET /api/nodes/{group_id}/{edge_node_id}/metrics/{name}</code><a class="headerlink" href="#get-api-nodes-group-id-edge-node-id-metrics-name" title="Permanent link">&para;</a></h3>
+<p>Get Node Metric.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#metricview">MetricView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="put-api-nodes-group-id-edge-node-id-metrics-name"><code>PUT /api/nodes/{group_id}/{edge_node_id}/metrics/{name}</code><a class="headerlink" href="#put-api-nodes-group-id-edge-node-id-metrics-name" title="Permanent link">&para;</a></h3>
+<p>Set a node-level metric value (ignores 'writable'; the datatype still applies)</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>application/json</code>: <a href="#valuewrite">ValueWrite</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#metricview">MetricView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-nodes-group-id-edge-node-id-devices-device-id-metrics"><code>GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics</code><a class="headerlink" href="#get-api-nodes-group-id-edge-node-id-devices-device-id-metrics" title="Permanent link">&para;</a></h3>
+<p>List Device Metrics.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#metricview">MetricView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name"><code>GET /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics/{name}</code><a class="headerlink" href="#get-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name" title="Permanent link">&para;</a></h3>
+<p>Get Device Metric.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#metricview">MetricView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h3 id="put-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name"><code>PUT /api/nodes/{group_id}/{edge_node_id}/devices/{device_id}/metrics/{name}</code><a class="headerlink" href="#put-api-nodes-group-id-edge-node-id-devices-device-id-metrics-name" title="Permanent link">&para;</a></h3>
+<p>Set a device metric value (ignores 'writable'; the datatype still applies)</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>group_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device_id</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>application/json</code>: <a href="#valuewrite">ValueWrite</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#metricview">MetricView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown node, device, or metric</td>
+</tr>
+<tr>
+<td>409</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Conflicts with the current state</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Invalid request</td>
+</tr>
+</tbody>
+</table>
+<h2 id="brokers">Brokers<a class="headerlink" href="#brokers" title="Permanent link">&para;</a></h2>
+<h3 id="get-api-brokers"><code>GET /api/brokers</code><a class="headerlink" href="#get-api-brokers" title="Permanent link">&para;</a></h3>
+<p>List Brokers.</p>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#brokerview">BrokerView</a></td>
+<td>Successful Response</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hosted-scripts">Hosted scripts<a class="headerlink" href="#hosted-scripts" title="Permanent link">&para;</a></h2>
+<p>See <a href="../../scripting/hosted/">Hosted scripts</a>. When hosted scripts are off,
+every call here except the list answers 403.</p>
+<h3 id="get-api-scripts"><code>GET /api/scripts</code><a class="headerlink" href="#get-api-scripts" title="Permanent link">&para;</a></h3>
+<p>List hosted scripts (and whether hosted scripts are on)</p>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#scriptlist">ScriptList</a></td>
+<td>Successful Response</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-scripts-lint"><code>POST /api/scripts/lint</code><a class="headerlink" href="#post-api-scripts-lint" title="Permanent link">&para;</a></h3>
+<p>Check a script's code without running it (syntax, undefined names, ...)</p>
+<p>Body: Python source, as text. Static checks only (the compiler, then pyflakes); nothing runs, so it's quick enough to call as someone types. <code>name</code> is the script's name, used in messages.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code> (optional)</td>
+<td>query</td>
+<td>text</td>
+<td>Default <code>"script"</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>text/plain</code>: text</li>
+<li><code>text/x-python</code>: text</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#scriptproblem">ScriptProblem</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-scripts-check"><code>POST /api/scripts/check</code><a class="headerlink" href="#post-api-scripts-check" title="Permanent link">&para;</a></h3>
+<p>Check a script against this simulator without running it.</p>
+<p>Body: Python source, as text. The code checks of <code>/api/scripts/lint</code>, then a dry run in a child process: the script's module code runs up to <code>sim.run()</code>, and every node, device and metric it names is looked up. No task or handler runs, and nothing is written. Takes about a second; gives up after 20 s.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code> (optional)</td>
+<td>query</td>
+<td>text</td>
+<td>Default <code>"script"</code>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>text/plain</code>: text</li>
+<li><code>text/x-python</code>: text</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#scriptcheck">ScriptCheck</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-scripts-name"><code>GET /api/scripts/{name}</code><a class="headerlink" href="#get-api-scripts-name" title="Permanent link">&para;</a></h3>
+<p>Get Script.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td>Letters, digits, '_' and '-'; at most 64 characters</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#scriptdetail">ScriptDetail</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="put-api-scripts-name"><code>PUT /api/scripts/{name}</code><a class="headerlink" href="#put-api-scripts-name" title="Permanent link">&para;</a></h3>
+<p>Create or replace a script's source.</p>
+<p>Body: the script's Python source, as text (<code>Content-Type: text/plain</code> or <code>text/x-python</code>). It is checked for syntax errors, not run. A running script keeps running the old source until restarted; its <code>restart_needed</code> says so. Answers 201 when the script is new, 200 when it replaced one.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td>Letters, digits, '_' and '-'; at most 64 characters</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong></p>
+<ul>
+<li><code>text/plain</code>: text</li>
+<li><code>text/x-python</code>: text</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#scriptview">ScriptView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>201</td>
+<td><a href="#scriptview">ScriptView</a></td>
+<td>Created</td>
+</tr>
+<tr>
+<td>422</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Not valid Python, or too large</td>
+</tr>
+</tbody>
+</table>
+<h3 id="delete-api-scripts-name"><code>DELETE /api/scripts/{name}</code><a class="headerlink" href="#delete-api-scripts-name" title="Permanent link">&para;</a></h3>
+<p>Stop the script if it's running, then remove it.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td>Letters, digits, '_' and '-'; at most 64 characters</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>204</td>
+<td></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-scripts-name-start"><code>POST /api/scripts/{name}/start</code><a class="headerlink" href="#post-api-scripts-name-start" title="Permanent link">&para;</a></h3>
+<p>Start the script (no change if it's already running)</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td>Letters, digits, '_' and '-'; at most 64 characters</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#scriptview">ScriptView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-scripts-name-stop"><code>POST /api/scripts/{name}/stop</code><a class="headerlink" href="#post-api-scripts-name-stop" title="Permanent link">&para;</a></h3>
+<p>Stop the script and wait until it has ended.</p>
+<p>Sends SIGTERM, so the script sends its pending writes and ends; after 5 s it is killed. No change if the script isn't running.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td>Letters, digits, '_' and '-'; at most 64 characters</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#scriptview">ScriptView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-api-scripts-name-restart"><code>POST /api/scripts/{name}/restart</code><a class="headerlink" href="#post-api-scripts-name-restart" title="Permanent link">&para;</a></h3>
+<p>Stop the script if it's running, then start it with its current source.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td>Letters, digits, '_' and '-'; at most 64 characters</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><a href="#scriptview">ScriptView</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h3 id="get-api-scripts-name-output"><code>GET /api/scripts/{name}/output</code><a class="headerlink" href="#get-api-scripts-name-output" title="Permanent link">&para;</a></h3>
+<p>The script's recent output (stdout and stderr), oldest first.</p>
+<p>The last 1000 lines are kept, across runs. Pass <code>after</code> (a <code>seq</code>) for only the lines since. New lines also arrive live as <code>script_output</code> events.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>path</td>
+<td>text</td>
+<td>Letters, digits, '_' and '-'; at most 64 characters</td>
+</tr>
+<tr>
+<td><code>after</code> (optional)</td>
+<td>query</td>
+<td>integer, ≥ 0</td>
+<td>Only lines with a larger seq Default <code>0</code>.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>list of <a href="#scriptoutputline">ScriptOutputLine</a></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>403</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Hosted scripts are off</td>
+</tr>
+<tr>
+<td>404</td>
+<td><a href="#errorbody">ErrorBody</a></td>
+<td>Unknown script</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
+<p>The stream is described in the <a href="../events/">events reference</a>.</p>
+<h3 id="get-api-events"><code>GET /api/events</code><a class="headerlink" href="#get-api-events" title="Permanent link">&para;</a></h3>
+<p>Server-Sent Events stream of simulator activity.</p>
+<p><code>text/event-stream</code>. Event types: command, error, messages, metrics, node_added, node_removed, node_state, node_updated, rebirth, resync, script, script_output. Filter with repeated <code>node=group/edge</code> and <code>type=...</code> parameters. Each event has an <code>id</code>; reconnecting clients send <code>Last-Event-ID</code> and missed events are replayed if still buffered. A <code>resync</code> event means events were lost: reload state over REST. Every event's data has <code>ts</code>, when the server published it (unix ms). <code>messages</code> lists the Sparkplug messages a node published (and Primary Host STATEs it received) in the last tick, compacted: an NBIRTH lists the DBIRTHs that followed it under <code>devices</code>, and NDATA/DDATA are summarized per tick. <code>script</code> carries a hosted script's view after any change (or <code>removed: true</code>), and <code>script_output</code> its new output lines, a few times a second; neither has a <code>node</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>In</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node</code> (optional)</td>
+<td>query</td>
+<td>list of text or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code> (optional)</td>
+<td>query</td>
+<td>list of text or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Last-Event-ID</code> (optional)</td>
+<td>header</td>
+<td>text or null</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Response</th>
+<th>Body</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td><code>text/event-stream</code></td>
+<td>Successful Response</td>
+</tr>
+<tr>
+<td>422</td>
+<td>validation errors</td>
+<td>Validation Error</td>
+</tr>
+</tbody>
+</table>
+<h2 id="models">Models<a class="headerlink" href="#models" title="Permanent link">&para;</a></h2>
+<p>The bodies of requests and responses. Configuration documents are described
+in the <a href="../config/">configuration reference</a>.</p>
+<h3 id="brokerview">BrokerView<a class="headerlink" href="#brokerview" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>port</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+<tr>
+<td><code>keepalive</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+<tr>
+<td><code>username</code></td>
+<td>text or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>has_password</code></td>
+<td>boolean</td>
+<td>Passwords are never returned</td>
+</tr>
+<tr>
+<td><code>mqtt_version</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_payload_bytes</code></td>
+<td>integer or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tls</code></td>
+<td>boolean</td>
+<td>Connects over TLS</td>
+</tr>
+<tr>
+<td><code>tls_insecure</code></td>
+<td>boolean</td>
+<td>TLS without verifying the broker's certificate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="configissue">ConfigIssue<a class="headerlink" href="#configissue" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>"syntax"</code> | <code>"schema"</code> | <code>"domain"</code> | <code>"conflict"</code></td>
+<td>syntax: not YAML/JSON; schema: not a valid configuration; domain: a node, device or metric can't be built; conflict: clashes with what is already running</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>text or null</td>
+<td>Where in the document, e.g. 'nodes[0].devices[2].metrics[1].data_type'</td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td>integer or null</td>
+<td>1-based line in the submitted text, if known</td>
+</tr>
+<tr>
+<td><code>column</code></td>
+<td>integer or null</td>
+<td>1-based column in the submitted text, if known</td>
+</tr>
+</tbody>
+</table>
+<h3 id="createnodesresult">CreateNodesResult<a class="headerlink" href="#createnodesresult" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>created</code></td>
+<td>list of <a href="#nodesummary">NodeSummary</a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>brokers_added</code></td>
+<td>list of text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="deviceview">DeviceView<a class="headerlink" href="#deviceview" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>device_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>metrics</code></td>
+<td>list of <a href="#metricview">MetricView</a></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="errorbody">ErrorBody<a class="headerlink" href="#errorbody" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>detail</code></td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="health">Health<a class="headerlink" href="#health" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>nodes</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+<tr>
+<td><code>event_subscribers</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="metricview">MetricView<a class="headerlink" href="#metricview" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>text or null</td>
+<td>Owning device id, or null for a node-level metric</td>
+</tr>
+<tr>
+<td><code>data_type</code></td>
+<td>text</td>
+<td>Sparkplug datatype name, e.g. 'FLOAT'</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>any</td>
+<td>JSON-encoded value; see 'Metric values' in the API docs</td>
+</tr>
+<tr>
+<td><code>is_null</code></td>
+<td>boolean</td>
+<td></td>
+</tr>
+<tr>
+<td><code>writable</code></td>
+<td>boolean</td>
+<td>Whether NCMD/DCMD may write it (REST always can)</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>integer</td>
+<td>Unix milliseconds of the last value change</td>
+</tr>
+<tr>
+<td><code>properties</code> (optional)</td>
+<td>mapping</td>
+<td></td>
+</tr>
+<tr>
+<td><code>content_type</code> (optional)</td>
+<td>text or null</td>
+<td>MIME type of the value, sent as MetaData in the BIRTH (e.g. 'application/json'), or null</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nodedetail">NodeDetail<a class="headerlink" href="#nodedetail" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>text</td>
+<td>'group_id/edge_node_id'</td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>broker</code></td>
+<td>text</td>
+<td>Name of the broker the node is connected to, or connecting to</td>
+</tr>
+<tr>
+<td><code>brokers</code></td>
+<td>list of text</td>
+<td>Every broker the node may use, in order of preference. With more than one, the node moves to the next when its connection is lost or its Primary Host is offline there</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>text</td>
+<td>Session state: idle, connecting, waiting_for_host, online, birth_failed</td>
+</tr>
+<tr>
+<td><code>state_detail</code></td>
+<td>text or null</td>
+<td>Why the node is in this state (e.g. a birth that is too large), if known</td>
+</tr>
+<tr>
+<td><code>stopping</code></td>
+<td>boolean</td>
+<td>True while the node is being deleted</td>
+</tr>
+<tr>
+<td><code>bd_seq</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mqtt_version</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device_ids</code></td>
+<td>list of text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>metric_count</code></td>
+<td>integer</td>
+<td>Node-level plus device metrics</td>
+</tr>
+<tr>
+<td><code>client_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>primary_host_id</code></td>
+<td>text or null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>primary_host_state</code></td>
+<td><code>"3.0"</code> | <code>"2.2"</code></td>
+<td>STATE form the Primary Host publishes: Sparkplug 3.0 or legacy 2.2</td>
+</tr>
+<tr>
+<td><code>aliases</code></td>
+<td>boolean</td>
+<td></td>
+</tr>
+<tr>
+<td><code>datatypes_in_data</code></td>
+<td>boolean</td>
+<td>NDATA/DDATA metrics carry their datatype</td>
+</tr>
+<tr>
+<td><code>publish_interval_ms</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+<tr>
+<td><code>packet_limit</code></td>
+<td>integer or null</td>
+<td>Effective max MQTT packet size, if any</td>
+</tr>
+<tr>
+<td><code>metrics</code></td>
+<td>list of <a href="#metricview">MetricView</a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>devices</code></td>
+<td>list of <a href="#deviceview">DeviceView</a></td>
+<td>Every device with its metrics; empty when requested with include_devices=false</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nodepreview">NodePreview<a class="headerlink" href="#nodepreview" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>text</td>
+<td>'group_id/edge_node_id'</td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>broker</code></td>
+<td>text</td>
+<td>The broker it would connect to first</td>
+</tr>
+<tr>
+<td><code>brokers</code></td>
+<td>list of text</td>
+<td>Every broker it would use, in order</td>
+</tr>
+<tr>
+<td><code>device_count</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+<tr>
+<td><code>metric_count</code></td>
+<td>integer</td>
+<td>Configured node-level plus device metrics</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nodesettingspatch">NodeSettingsPatch<a class="headerlink" href="#nodesettingspatch" title="Permanent link">&para;</a></h3>
+<p>Settings to change on a running node. Leave a field out to keep it; <code>null</code> puts it back to its default. The node publishes its deaths, reconnects with the new settings and births again; its metric values and devices are kept, and bdSeq carries on.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>broker</code> (optional)</td>
+<td>text or list of text or null</td>
+<td>A known broker's name, or a list in order of preference. Can't be null.</td>
+</tr>
+<tr>
+<td><code>client_id</code> (optional)</td>
+<td>text, not empty or null</td>
+<td>MQTT client id; null: alternator-<group>-<edge></td>
+</tr>
+<tr>
+<td><code>primary_host_id</code> (optional)</td>
+<td>text or null</td>
+<td>Wait for this Primary Host's STATE online; null: none</td>
+</tr>
+<tr>
+<td><code>primary_host_state</code> (optional)</td>
+<td><code>"3.0"</code> | <code>"2.2"</code> or null</td>
+<td>Which STATE the Primary Host publishes</td>
+</tr>
+<tr>
+<td><code>aliases</code> (optional)</td>
+<td>boolean or null</td>
+<td>DATA messages by alias</td>
+</tr>
+<tr>
+<td><code>datatypes_in_data</code> (optional)</td>
+<td>boolean or null</td>
+<td>NDATA/DDATA metrics carry their datatype</td>
+</tr>
+<tr>
+<td><code>publish_interval_ms</code> (optional)</td>
+<td>integer, ≥ 10.0 or null</td>
+<td>How often changes are flushed as NDATA/DDATA</td>
+</tr>
+</tbody>
+</table>
+<h3 id="nodesummary">NodeSummary<a class="headerlink" href="#nodesummary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>text</td>
+<td>'group_id/edge_node_id'</td>
+</tr>
+<tr>
+<td><code>group_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>edge_node_id</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>broker</code></td>
+<td>text</td>
+<td>Name of the broker the node is connected to, or connecting to</td>
+</tr>
+<tr>
+<td><code>brokers</code></td>
+<td>list of text</td>
+<td>Every broker the node may use, in order of preference. With more than one, the node moves to the next when its connection is lost or its Primary Host is offline there</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>text</td>
+<td>Session state: idle, connecting, waiting_for_host, online, birth_failed</td>
+</tr>
+<tr>
+<td><code>state_detail</code></td>
+<td>text or null</td>
+<td>Why the node is in this state (e.g. a birth that is too large), if known</td>
+</tr>
+<tr>
+<td><code>stopping</code></td>
+<td>boolean</td>
+<td>True while the node is being deleted</td>
+</tr>
+<tr>
+<td><code>bd_seq</code></td>
+<td>integer</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mqtt_version</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>device_ids</code></td>
+<td>list of text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>metric_count</code></td>
+<td>integer</td>
+<td>Node-level plus device metrics</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scriptcheck">ScriptCheck<a class="headerlink" href="#scriptcheck" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ok</code></td>
+<td>boolean</td>
+<td>No errors: the script would start (warnings allowed)</td>
+</tr>
+<tr>
+<td><code>ran</code></td>
+<td>boolean</td>
+<td>The dry run got as far as sim.run()</td>
+</tr>
+<tr>
+<td><code>problems</code></td>
+<td>list of <a href="#scriptproblem">ScriptProblem</a></td>
+<td>Code checks and dry run together, in line order</td>
+</tr>
+<tr>
+<td><code>nodes</code></td>
+<td>list of text</td>
+<td>Nodes the script names that exist ('group/edge')</td>
+</tr>
+<tr>
+<td><code>devices</code></td>
+<td>list of text</td>
+<td>Devices it names that exist ('group/edge/device')</td>
+</tr>
+<tr>
+<td><code>metrics</code></td>
+<td>list of text</td>
+<td>Metrics it names that exist (full paths)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scriptdetail">ScriptDetail<a class="headerlink" href="#scriptdetail" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>"stopped"</code> | <code>"running"</code> | <code>"stopping"</code> | <code>"exited"</code> | <code>"failed"</code></td>
+<td>stopped (never started, or stopped on request), running, stopping, exited (ended by itself with code 0), failed (ended with an error, or couldn't start)</td>
+</tr>
+<tr>
+<td><code>pid</code></td>
+<td>integer or null</td>
+<td>The child process's id while it runs</td>
+</tr>
+<tr>
+<td><code>exit_code</code></td>
+<td>integer or null</td>
+<td>How the last run ended; negative means killed by that signal</td>
+</tr>
+<tr>
+<td><code>started_at</code></td>
+<td>integer or null</td>
+<td>Unix milliseconds the last run started</td>
+</tr>
+<tr>
+<td><code>ended_at</code></td>
+<td>integer or null</td>
+<td>Unix milliseconds the last run ended</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>text or null</td>
+<td>Why the last run failed: its traceback if it printed one, else how it ended</td>
+</tr>
+<tr>
+<td><code>restart_needed</code></td>
+<td>boolean</td>
+<td>Running, but the source has been replaced since it started</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>integer</td>
+<td>Source size in bytes</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="scriptlist">ScriptList<a class="headerlink" href="#scriptlist" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td>boolean</td>
+<td>Whether hosted scripts are on (the backend was started with ALTERNATOR_SCRIPTS=enabled). When off, every other /api/scripts call answers 403.</td>
+</tr>
+<tr>
+<td><code>scripts</code></td>
+<td>list of <a href="#scriptview">ScriptView</a></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="scriptoutputline">ScriptOutputLine<a class="headerlink" href="#scriptoutputline" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>seq</code></td>
+<td>integer</td>
+<td>Increases by one per line, across runs</td>
+</tr>
+<tr>
+<td><code>ts</code></td>
+<td>integer</td>
+<td>Unix milliseconds the line was read</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>system</code></td>
+<td>boolean</td>
+<td>A line the backend added (started, stopped, exited...), not script output</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scriptproblem">ScriptProblem<a class="headerlink" href="#scriptproblem" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>line</code></td>
+<td>integer or null</td>
+<td>1-based; null when the problem has no line</td>
+</tr>
+<tr>
+<td><code>column</code></td>
+<td>integer or null</td>
+<td>1-based column where it starts, if known</td>
+</tr>
+<tr>
+<td><code>end_column</code></td>
+<td>integer or null</td>
+<td>1-based column just past its end, if known</td>
+</tr>
+<tr>
+<td><code>severity</code></td>
+<td><code>"error"</code> | <code>"warning"</code></td>
+<td>error: the script fails (or won't start) because of it; warning: worth a look</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>text</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="scriptview">ScriptView<a class="headerlink" href="#scriptview" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td><code>"stopped"</code> | <code>"running"</code> | <code>"stopping"</code> | <code>"exited"</code> | <code>"failed"</code></td>
+<td>stopped (never started, or stopped on request), running, stopping, exited (ended by itself with code 0), failed (ended with an error, or couldn't start)</td>
+</tr>
+<tr>
+<td><code>pid</code></td>
+<td>integer or null</td>
+<td>The child process's id while it runs</td>
+</tr>
+<tr>
+<td><code>exit_code</code></td>
+<td>integer or null</td>
+<td>How the last run ended; negative means killed by that signal</td>
+</tr>
+<tr>
+<td><code>started_at</code></td>
+<td>integer or null</td>
+<td>Unix milliseconds the last run started</td>
+</tr>
+<tr>
+<td><code>ended_at</code></td>
+<td>integer or null</td>
+<td>Unix milliseconds the last run ended</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>text or null</td>
+<td>Why the last run failed: its traceback if it printed one, else how it ended</td>
+</tr>
+<tr>
+<td><code>restart_needed</code></td>
+<td>boolean</td>
+<td>Running, but the source has been replaced since it started</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>integer</td>
+<td>Source size in bytes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validationreport">ValidationReport<a class="headerlink" href="#validationreport" title="Permanent link">&para;</a></h3>
+<p>Outcome of a dry run: what <code>POST /api/nodes</code> would do with the same body.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>valid</code></td>
+<td>boolean</td>
+<td>True if POST /api/nodes would accept this document now</td>
+</tr>
+<tr>
+<td><code>issues</code></td>
+<td>list of <a href="#configissue">ConfigIssue</a></td>
+<td></td>
+</tr>
+<tr>
+<td><code>nodes</code></td>
+<td>list of <a href="#nodepreview">NodePreview</a></td>
+<td>The nodes the document declares (empty unless it passed the schema check)</td>
+</tr>
+<tr>
+<td><code>brokers_added</code></td>
+<td>list of text</td>
+<td>Brokers it declares that are not known yet</td>
+</tr>
+</tbody>
+</table>
+<h3 id="valuewrite">ValueWrite<a class="headerlink" href="#valuewrite" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td>any</td>
+<td>New value (JSON-encoded per the metric's datatype); null sets null</td>
+</tr>
+</tbody>
+</table>
+<h3 id="valuespatch">ValuesPatch<a class="headerlink" href="#valuespatch" title="Permanent link">&para;</a></h3>
+<p>Several values applied together: they go out in one NDATA plus one DDATA per device.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metrics</code> (optional)</td>
+<td>mapping</td>
+<td>Node-level metric -&gt; value</td>
+</tr>
+<tr>
+<td><code>devices</code> (optional)</td>
+<td>mapping of names to mapping</td>
+<td>Device id -&gt; (metric -&gt; value)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../data-types/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Data types">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Data types
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../events/" class="md-footer__link md-footer__link--next" aria-label="Next: Events">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Events
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      alternator · Apache License 2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/botm-software/alternator-community" target="_blank" rel="noopener" title="Bugs, feature requests and questions" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "navigation.instant", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
